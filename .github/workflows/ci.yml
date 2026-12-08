@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-and-diagnostics:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Compile Python sources and verify AppEssentials integration
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade pip
+          .\.venv\Scripts\python.exe -m pip install PyQt5 "devcentr-app-essentials @ git+https://github.com/dev-centr/app-essentials.git@v0.1.0#subdirectory=packages/python"
+          .\.venv\Scripts\python.exe -m py_compile src/main.py src/main_window.py src/diagnostics_support.py
+          .\.venv\Scripts\python.exe -c "import sys; sys.path.insert(0, 'src'); from diagnostics_support import get_essentials; s = get_essentials().snapshot(); assert s.app_id == 'desktop-assistant-ai'"

@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.triplet }})
+    runs-on: ${{ matrix.runs_on }}
+    continue-on-error: ${{ matrix.allow_fail }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - triplet: windows-x64
+            runs_on: windows-latest
+            os: windows
+            allow_fail: false
+          - triplet: linux-x64
+            runs_on: ubuntu-latest
+            os: linux
+            allow_fail: false
+          - triplet: macos-arm64
+            runs_on: macos-15
+            os: macos
+            allow_fail: false
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Stage release bundle
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          mkdir -p release-assets stage
+          cp -r src requirements.txt README.md stage/
+          tar -czf "release-assets/Desktop-Assistant-AI-${VER}-${{ matrix.triplet }}.tar.gz" -C stage .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.triplet }}
+          path: release-assets/*
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: always() && (needs.build.result == 'success' || needs.build.result == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: dev-centr/app-essentials
+          ref: v0.1.0
+          path: .tools/app-essentials
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: dist-assets
+          merge-multiple: true
+      - name: Emit latest.json and SHA256SUMS.txt
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          node .tools/app-essentials/scripts/emit-update-feed.mjs \
+            --app desktop-assistant-ai \
+            --version "$VER" \
+            --repo Desktop-Tooling/Desktop-Assistant-AI \
+            --tag "$TAG" \
+            --dir dist-assets \
+            --out dist-assets
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: dist-assets/*

@@ -17,3 +17,4 @@ scipy
 soundfile
 sounddevice
 librosa
+devcentr-app-essentials @ git+https://github.com/dev-centr/app-essentials.git@v0.1.0#subdirectory=packages/python

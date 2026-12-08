@@ -2,6 +2,10 @@
 
 Notable functional changes to Desktop Assistant AI are listed here.
 
+## 2026-12-07 — Standardized Updates & Diagnostics settings
+
+- Integrated `devcentr-app-essentials` (`UpdatesDiagnosticsWidget`) into a tabbed PyQt5 `Settings` dialog (`General` + `Updates & Diagnostics`) with startup diagnostics logging, verified updates, redacted debug info copy/dump export, external log openers, and GitHub CI/Release workflows emitting `latest.json`.
+
 ## 2026-09-07 — Antora product documentation
 
 - Added a continuously published Antora component for the Desktop Tooling docs hub.

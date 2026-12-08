@@ -206,6 +206,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("AI Assistant with Whisper")
         self.setFixedSize(600, 600)
+        from diagnostics_support import get_essentials
+        get_essentials()
 
         # Set up the central widget with the Whisper model
         self.central_widget = CentralWidget(model)
@@ -609,11 +611,17 @@ class SettingsDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Settings")
-        self.setFixedSize(400, 200)
+        self.setMinimumSize(640, 560)
 
-        # Layout
-        layout = QVBoxLayout()
-        self.setLayout(layout)
+        from PyQt5.QtWidgets import QTabWidget
+        from diagnostics_support import build_updates_diagnostics_widget
+
+        outer = QVBoxLayout(self)
+        tabs = QTabWidget(self)
+        outer.addWidget(tabs)
+
+        general_tab = QWidget()
+        layout = QVBoxLayout(general_tab)
 
         # API Key Input
         api_key_label = QLabel("OpenAI API Key:")
@@ -629,12 +637,14 @@ class SettingsDialog(QDialog):
         save_button = QPushButton("Save")
         save_button.clicked.connect(self.save_api_key)
 
-
-        # Add widgets to layout
         layout.addWidget(api_key_label)
         layout.addWidget(self.api_key_input)
         layout.addWidget(open_api_url_button)
         layout.addWidget(save_button)
+        layout.addStretch(1)
+
+        tabs.addTab(general_tab, "General")
+        tabs.addTab(build_updates_diagnostics_widget(self), "Updates & Diagnostics")
 
     def open_api_key_url(self):
         webbrowser.open("https://platform.openai.com/account/api-keys")
