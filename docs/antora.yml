@@ -2,3 +2,5 @@ name: desktop-assistant-ai
 title: Desktop Assistant AI
 version: ~
 start_page: ROOT:index.adoc
+nav:
+  - modules/ROOT/nav.adoc

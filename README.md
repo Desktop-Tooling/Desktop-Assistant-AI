@@ -127,7 +127,7 @@ For per-person profile links, prefer [all-contributors](https://allcontributors.
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the project history.
+See [docs site](https://desktop-tooling.github.io/docs/desktop-assistant-ai/changelog/) (source: [`docs/modules/ROOT/pages/changelog.adoc`](docs/modules/ROOT/pages/changelog.adoc)).
 
 ## License
 
